@@ -10,8 +10,7 @@ class MLP_nofam(nn.Module):
         self,
         vocab_size=23, #numero de aminoacidos que podemos prever mais o start, end e o padding
         embedding_dim=32, #tem a ver com embedding
-        family_embedding_dim=8,
-        num_families=4, #-> agora a quarta classificação é "no family"
+        #family_embedding_dim=8,
         context_size=3, #numero de aminoacidos que vamos usar para prever o proximo
         hidden_dim=128 #numero de neuronios
     ):
@@ -25,12 +24,7 @@ class MLP_nofam(nn.Module):
             padding_idx=0
         )
 
-        self.family_embedding = nn.Embedding(
-            num_families,
-            family_embedding_dim
-        )
-
-        input_dim = context_size * embedding_dim + family_embedding_dim
+        input_dim = context_size * embedding_dim
 
         self.fc1 = nn.Linear(
             input_dim,
@@ -41,25 +35,26 @@ class MLP_nofam(nn.Module):
             hidden_dim, vocab_size
         )
 
-    def forward(self, x, family = 3):
+    def forward(self, x):
 
         x = self.embedding(x)
 
         x = x.reshape(x.shape[0], -1)
 
-        family = self.family_embedding(family)
+        #family = self.family_embedding(family)
 
-        x = torch.cat((x, family), dim=1)
+        #x = torch.cat((x, family), dim=1)
 
-        x = F.relu(self.fc1(x))
+        x = F.tanh(self.fc1(x))
 
-        logits = self.fc2(x)
-
+        logits = self.fc2(x) # temos só de confirmar o numero de layers e ativation functions
         return logits
+
+        
 
 
 model = MLP_nofam()
 x = torch.randint(1, 23, (4, 3))
-family = torch.randint(0, 3, (4,))
-logits = model(x, family)
+#family = torch.randint(0, 3, (4,))
+logits = model(x)
 print(logits.shape)  # expect torch.Size([4, 23])

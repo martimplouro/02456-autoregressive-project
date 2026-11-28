@@ -25,8 +25,8 @@ DEVICE = torch.device(
 print(f"Using device: {DEVICE}")
 
 
-train_dataset = ProteinDataset("/Users/leonorfrazao/DL/02456-autoregressive-project/data/train.csv")
-val_dataset = ProteinDataset("/Users/leonorfrazao/DL/02456-autoregressive-project/data/val.csv")
+train_dataset = ProteinDataset(r"C:\Users\vasco\Desktop\Masters\Fall_26\Deep learning\Projeto\02456-autoregressive-project\data\train.csv")
+val_dataset = ProteinDataset(r"C:\Users\vasco\Desktop\Masters\Fall_26\Deep learning\Projeto\02456-autoregressive-project\data\val.csv")
 
 train_loader = DataLoader(
     train_dataset,
@@ -44,9 +44,9 @@ val_loader = DataLoader(
 
 model = MLP_nofam(
     vocab_size=VOCAB_SIZE,
-    num_families=NUM_FAMILIES,
+    #num_families=NUM_FAMILIES,
     embedding_dim=32,
-    family_embedding_dim=8,
+    #family_embedding_dim=8,
     context_size=CONTEXT_SIZE,
     hidden_dim=128
 ).to(DEVICE)
@@ -59,37 +59,30 @@ optimizer = torch.optim.Adam(
 )
 
 
-def prepare_batch(x, x_shifted, family):
+def prepare_batch(x, x_shifted):
 
     # Add padding to the left of each sequence
-    x_padded = torch.nn.functional.pad(
-        x,
-        (CONTEXT_SIZE - 1, 0),
-        value=PAD_TOKEN
-    )
+    x_padded = torch.nn.functional.pad(x, (2, 0), value=PAD_TOKEN)
 
     # Extract sliding windows of tokens
-    contexts = x_padded.unfold(
-        dimension=1,
-        size=CONTEXT_SIZE,
-        step=1
-    )
+    contexts = x_padded.unfold(dimension=1, size=CONTEXT_SIZE, step=1) 
 
     # Flatten batch and sequence dimensions
     contexts = contexts.reshape(-1, CONTEXT_SIZE)
     targets = x_shifted.reshape(-1)
 
     # Ignore positions without a valid target
-    
+    '''
     families = family.unsqueeze(1).expand(
         -1, x.shape[1]
     ).reshape(-1)
-
+    '''
     mask = targets != IGNORE_INDEX
     
-    families = torch.full_like(families, 3)
+    # families = torch.full_like(families, 3)
 
-    return contexts[mask], targets[mask], families[mask]
+    return contexts[mask], targets[mask]
+    #return contexts, targets
 
 train_loss_save =[]
 val_loss_save = []
@@ -101,22 +94,21 @@ for epoch in range(NUM_EPOCHS):
     total_train_loss = 0
     total_train_tokens = 0
 
-    for x, x_shifted, y, length in train_loader:
+    for x, x_shifted, _, length in train_loader:
 
         x = x.to(DEVICE)
         x_shifted = x_shifted.to(DEVICE)
-        y = y.to(DEVICE)
 
         # Prepare model inputs and targets
-        contexts, targets, families = prepare_batch(
-            x, x_shifted, y
+        contexts, targets = prepare_batch(
+            x, x_shifted
         )
 
         # Reset gradients
         optimizer.zero_grad()
 
         # Forward pass
-        logits = model(contexts, families)
+        logits = model(contexts)
 
         # Calculate loss
         loss = criterion(logits, targets)
@@ -140,17 +132,16 @@ for epoch in range(NUM_EPOCHS):
 
     with torch.no_grad():
 
-        for x, x_shifted, y, length in val_loader:
+        for x, x_shifted, _, length in val_loader:
 
             x = x.to(DEVICE)
             x_shifted = x_shifted.to(DEVICE)
-            y = y.to(DEVICE)
 
-            contexts, targets, families = prepare_batch(
-                x, x_shifted, y
+            contexts, targets = prepare_batch(
+                x, x_shifted
             )
 
-            logits = model(contexts, families)
+            logits = model(contexts)
 
             loss = criterion(logits, targets)
 
