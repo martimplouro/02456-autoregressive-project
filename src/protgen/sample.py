@@ -6,7 +6,7 @@ from torch.utils.data import DataLoader
 
 
 def sample_proteins(model, train_dataset): # temos de ver se é necessário especificar as probabilidades de BOS e padding
-    max_lenght = 129
+    max_lenght = 129 # ver melhor se está correto por causa do padding e BOS
     sampled_sequence = [0, 0, 1] # começa sempre com dois paddings e um BOS
     for i in range(max_lenght):
         context = torch.tensor([sampled_sequence[-3:]])
