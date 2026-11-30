@@ -2,9 +2,12 @@ import torch
 import torch.nn as nn
 import pandas as pd
 from torch.utils.data import DataLoader
+import csv
+import os
 
 from protgen.data import ProteinDataset
 from protgen.models.mlp_w3 import MLP_nofam
+from protgen.sample import sample_proteins
 #from protgen.models import GRULanguageModel
 
 BATCH_SIZE = 32
@@ -25,8 +28,8 @@ DEVICE = torch.device(
 print(f"Using device: {DEVICE}")
 
 
-train_dataset = ProteinDataset(r"C:\Users\vasco\Desktop\Masters\Fall_26\Deep learning\Projeto\02456-autoregressive-project\data\train.csv")
-val_dataset = ProteinDataset(r"C:\Users\vasco\Desktop\Masters\Fall_26\Deep learning\Projeto\02456-autoregressive-project\data\val.csv")
+train_dataset = ProteinDataset("/Users/leonorfrazao/DL/02456-autoregressive-project/data/train.csv")
+val_dataset = ProteinDataset("/Users/leonorfrazao/DL/02456-autoregressive-project/data/val.csv")
 
 train_loader = DataLoader(
     train_dataset,
@@ -172,3 +175,27 @@ losses_df = pd.DataFrame({
 losses_df.to_csv("mlp_no_fam_training_losses.csv", index=False)
 
 print("Training finished. Model saved!")
+
+if __name__ == "__main__":
+
+    model.load_state_dict(
+        torch.load("mlp_nofamily.pth", map_location='cpu')
+    )
+
+    model.eval()
+
+    with torch.no_grad():
+        protein = sample_proteins(model, train_dataset)
+
+    print("Generated protein:")
+    print(protein)
+
+
+    with open("gen_sequences/mlp_gen_sequence.csv", "w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=["sequence"])
+        
+        writer.writeheader()  # Writes the header
+        writer.writerow({"sequence": protein})
+
+    
+    
