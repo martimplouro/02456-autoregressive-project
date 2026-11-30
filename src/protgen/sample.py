@@ -22,7 +22,7 @@ def sample_proteins(model, train_dataset): # temos de ver se é necessário espe
 if __name__ == "__main__":
 
     train_dataset = ProteinDataset(
-        r"C:\Users\vasco\Desktop\Masters\Fall_26\Deep learning\Projeto\02456-autoregressive-project\data\train.csv"
+        r"data\train.csv"
     )
 
     model = MLP_nofam(

@@ -16,8 +16,8 @@ CONTEXT_SIZE = 3
 VOCAB_SIZE = 23
 IGNORE_INDEX = -1
 
-train_dataset = ProteinDataset(r"C:\Users\vasco\Desktop\Masters\Fall_26\Deep learning\Projeto\02456-autoregressive-project\data\train.csv")
-val_dataset = ProteinDataset(r"C:\Users\vasco\Desktop\Masters\Fall_26\Deep learning\Projeto\02456-autoregressive-project\data\val.csv")
+train_dataset = ProteinDataset(r"data\train.csv")
+val_dataset = ProteinDataset(r"data\val.csv")
 train_loader = DataLoader(train_dataset, batch_size=32, shuffle=True)
 val_loader = DataLoader(val_dataset, batch_size=32, shuffle=False)
 
