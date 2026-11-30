@@ -29,10 +29,10 @@ class TransformerLanguageModel(nn.Module):
        self.embedding = nn.Embedding(vocab_size, embedding_dim)
        self.positional_encoding = PositionalEncoding(d_model=embedding_dim, dropout=0, max_len=max_lenght)
 
-       encoder_layer = nn.TransformerEncoderLayer(n_head=8, dim_feedforward=128, batch_first=True)  # falta d_model mas ainda tenho de perceber o que entra
+       encoder_layer = nn.TransformerEncoderLayer(d_model=embedding_dim, nhead=8, dim_feedforward=128, batch_first=True)  # acho que d_model está certo mas ainda não tenho certeza; podemos alterar nhead e dim_feedforward como hiperparametro
        self.transformer = nn.TransformerEncoder(encoder_layer=encoder_layer, num_layers=1) # ver se é preciso adicionar mais uma layer
 
-       self.l_out = nn.Linear(in_features=128, out_features=vocab_size, bias=False)
+       self.l_out = nn.Linear(in_features=embedding_dim, out_features=vocab_size, bias=False) # o output do transformer tem dimensão final 32
 
     def forward(self, x):
 
