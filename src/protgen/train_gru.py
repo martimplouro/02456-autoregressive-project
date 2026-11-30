@@ -5,7 +5,7 @@ import pandas as pd
 from torch.utils.data import DataLoader
 
 from protgen.data import ProteinDataset
-from protgen.models import GRULanguageModel
+from protgen.models.gru import GRULanguageModel
 from time import time
 
 # Configuration
@@ -52,7 +52,7 @@ model = GRULanguageModel(
 
 # Loss and optimiser
 criterion = nn.CrossEntropyLoss(
-    ignore_index=IGNORE_INDEX
+    ignore_index=IGNORE_INDEX,
 )
 
 optimizer = torch.optim.Adam(

@@ -41,7 +41,7 @@ class TransformerLanguageModel(nn.Module):
         x = self.positional_encoding(x)
 
         l_protein = x.size(1) # dá-nos o tamanho da sequência
-        mask = torch.triu(torch.ones(l_protein, l_protein), diagonal=1) # os ignorados são os True; aqui podemos a diagonal principal está ativa mas temos de confirmar se é mesmo para ser assim
+        mask = torch.triu(torch.ones(l_protein, l_protein, device=x.device), diagonal=1) # os ignorados são os True; aqui podemos a diagonal principal está ativa mas temos de confirmar se é mesmo para ser assim
         mask = torch.where(mask == 0, 0, -math.inf)
 
         x = self.transformer(x, mask=mask)
