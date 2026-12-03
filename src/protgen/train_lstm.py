@@ -8,12 +8,13 @@ from protgen.models.lstm import LSTMLanguageModel
 
 import os
 
-RUN_NAME      = os.environ.get("RUN_NAME", "baseline")
-NUM_EPOCHS    = int(os.environ.get("NUM_EPOCHS", 20))
+RUN_NAME      = os.environ.get("RUN_NAME", "ref")
+NUM_EPOCHS    = int(os.environ.get("NUM_EPOCHS", 40))
 EMBEDDING_DIM = int(os.environ.get("EMBEDDING_DIM", 64))
 HIDDEN_DIM    = int(os.environ.get("HIDDEN_DIM", 128))
 NUM_LAYERS    = int(os.environ.get("NUM_LAYERS", 2))
 DROPOUT       = float(os.environ.get("DROPOUT", 0.15))
+LEARNING_RATE = float(os.environ.get("LEARNING_RATE", 0.001))
 
 # Configuration
 BATCH_SIZE = 32
