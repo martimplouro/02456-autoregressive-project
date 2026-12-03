@@ -60,11 +60,11 @@ if __name__ == "__main__":
         model = LSTMLanguageModel(
             vocab_size=23,
             embedding_dim=64,
-            hidden_dim=128,
+            hidden_dim=256,
             num_layers=2,
             dropout=0.15
         )
-        model.load_state_dict(torch.load("lstm_model.pth", map_location="cpu"))
+        model.load_state_dict(torch.load("lstm_B_long.pth", map_location="cpu"))
         sample_fn = sample_proteins_lstm
 
     else:

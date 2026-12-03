@@ -1,3 +1,5 @@
+import os
+
 import torch
 import torch.nn as nn
 import pandas as pd
@@ -6,10 +8,16 @@ from torch.utils.data import DataLoader
 from protgen.data import ProteinDataset
 from protgen.models.lstm import LSTMLanguageModel
 
-# Configuration
-BATCH_SIZE = 32
-NUM_EPOCHS = 20
-LEARNING_RATE = 0.001
+
+RUN_NAME      = os.environ.get("RUN_NAME", "ref")
+NUM_EPOCHS    = int(os.environ.get("NUM_EPOCHS", 40))
+EMBEDDING_DIM = int(os.environ.get("EMBEDDING_DIM", 64))
+HIDDEN_DIM    = int(os.environ.get("HIDDEN_DIM", 128))
+NUM_LAYERS    = int(os.environ.get("NUM_LAYERS", 2))
+DROPOUT       = float(os.environ.get("DROPOUT", 0.15))
+LEARNING_RATE = float(os.environ.get("LEARNING_RATE", 0.001))
+BATCH_SIZE = int(os.environ.get("BATCH_SIZE", 32))
+
 
 VOCAB_SIZE = 23
 IGNORE_INDEX = -1
@@ -20,7 +28,11 @@ DEVICE = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
 )
 
-print(f"Using device: {DEVICE}")
+CONFIG = (f"emb={EMBEDDING_DIM} hidden={HIDDEN_DIM} layers={NUM_LAYERS} "
+          f"dropout={DROPOUT} lr={LEARNING_RATE} epochs={NUM_EPOCHS}")
+
+print(f"Run: {RUN_NAME} | device: {DEVICE}")
+print(f"Config: {CONFIG}")
 
 
 # Load datasets
@@ -43,11 +55,14 @@ val_loader = DataLoader(
 # Initialise model
 model = LSTMLanguageModel(
     vocab_size=VOCAB_SIZE,
-    embedding_dim=64,
-    hidden_dim=128,
-    num_layers=2,
-    dropout=0.15
+    embedding_dim=EMBEDDING_DIM,
+    hidden_dim=HIDDEN_DIM,
+    num_layers=NUM_LAYERS,
+    dropout=DROPOUT
 ).to(DEVICE)
+
+n_params = sum(p.numel() for p in model.parameters())
+print(f"Parameters: {n_params:,}")
 
 
 # Loss and optimiser
@@ -127,21 +142,18 @@ for epoch in range(NUM_EPOCHS):
             total_val_tokens += valid_tokens
 
     val_loss = total_val_loss / total_val_tokens
-    val_loss_save.append(val_loss)
 
+    # Save the checkpoint only when validation improves
+    if not val_loss_save or val_loss < min(val_loss_save):
+        torch.save(model.state_dict(), f"lstm_{RUN_NAME}.pth")
+
+    val_loss_save.append(val_loss)
 
     print(
         f"Epoch [{epoch+1}/{NUM_EPOCHS}] "
         f"| Train Loss: {train_loss:.4f} "
         f"| Validation Loss: {val_loss:.4f}"
     )
-
-
-# Save model
-torch.save(
-    model.state_dict(),
-    "lstm_model.pth"
-)
 
 
 # Save loss history
@@ -151,6 +163,20 @@ losses_df = pd.DataFrame({
     "val_loss": val_loss_save
 })
 
-losses_df.to_csv("lstm_training_losses.csv", index=False)
+losses_df.to_csv(f"lstm_{RUN_NAME}_losses.csv", index=False)
 
-print("Training finished. LSTM model saved!")
+
+# Summary. The config is read back out of the saved checkpoint rather than from
+# the variables above, so this line cannot disagree with the weights on disk.
+state = torch.load(f"lstm_{RUN_NAME}.pth", map_location="cpu")
+saved_hidden = state["lstm.weight_hh_l0"].shape[0] // 4
+saved_emb = state["embedding.weight"].shape[1]
+saved_layers = sum(1 for k in state if k.startswith("lstm.weight_hh_l"))
+
+best = min(val_loss_save)
+
+print(f"\nRUN {RUN_NAME}")
+print(f"  requested: {CONFIG}")
+print(f"  in checkpoint: emb={saved_emb} hidden={saved_hidden} layers={saved_layers}")
+print(f"  parameters: {n_params:,}")
+print(f"  BEST val loss: {best:.4f} at epoch {val_loss_save.index(best) + 1}")
