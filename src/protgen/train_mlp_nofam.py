@@ -196,7 +196,4 @@ if __name__ == "__main__":
         writer = csv.DictWriter(file, fieldnames=["sequence"])
         
         writer.writeheader()  # Writes the header
-        writer.writerow({"sequence": protein})
-
-    
-    
+        writer.writerow({"sequence": protein})    
