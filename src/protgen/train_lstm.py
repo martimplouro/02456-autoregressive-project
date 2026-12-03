@@ -6,18 +6,17 @@ from torch.utils.data import DataLoader
 from protgen.data import ProteinDataset
 from protgen.models.lstm import LSTMLanguageModel
 
-# ---- change these per run -------------------
-RUN_NAME = "Epochs40"
+import os
 
-EMBEDDING_DIM = 64
-HIDDEN_DIM = 128
-NUM_LAYERS = 2
-DROPOUT = 0.15
-# ---------------------------------------------
+RUN_NAME      = os.environ.get("RUN_NAME", "baseline")
+NUM_EPOCHS    = int(os.environ.get("NUM_EPOCHS", 20))
+EMBEDDING_DIM = int(os.environ.get("EMBEDDING_DIM", 64))
+HIDDEN_DIM    = int(os.environ.get("HIDDEN_DIM", 128))
+NUM_LAYERS    = int(os.environ.get("NUM_LAYERS", 2))
+DROPOUT       = float(os.environ.get("DROPOUT", 0.15))
 
 # Configuration
 BATCH_SIZE = 32
-NUM_EPOCHS = 40
 LEARNING_RATE = 0.001
 
 VOCAB_SIZE = 23
