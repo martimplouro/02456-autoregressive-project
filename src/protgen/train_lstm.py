@@ -6,6 +6,15 @@ from torch.utils.data import DataLoader
 from protgen.data import ProteinDataset
 from protgen.models.lstm import LSTMLanguageModel
 
+# ---- change these per run -------------------
+RUN_NAME = "baseline"
+
+EMBEDDING_DIM = 64
+HIDDEN_DIM = 128
+NUM_LAYERS = 2
+DROPOUT = 0.15
+# ---------------------------------------------
+
 # Configuration
 BATCH_SIZE = 32
 NUM_EPOCHS = 20
@@ -20,7 +29,7 @@ DEVICE = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
 )
 
-print(f"Using device: {DEVICE}")
+print(f"Run: {RUN_NAME} | device: {DEVICE}")
 
 
 # Load datasets
@@ -43,10 +52,10 @@ val_loader = DataLoader(
 # Initialise model
 model = LSTMLanguageModel(
     vocab_size=VOCAB_SIZE,
-    embedding_dim=64,
-    hidden_dim=128,
-    num_layers=2,
-    dropout=0.15
+    embedding_dim=EMBEDDING_DIM,
+    hidden_dim=HIDDEN_DIM,
+    num_layers=NUM_LAYERS,
+    dropout=DROPOUT
 ).to(DEVICE)
 
 
@@ -127,21 +136,18 @@ for epoch in range(NUM_EPOCHS):
             total_val_tokens += valid_tokens
 
     val_loss = total_val_loss / total_val_tokens
-    val_loss_save.append(val_loss)
 
+    # Save the checkpoint only when validation improves
+    if not val_loss_save or val_loss < min(val_loss_save):
+        torch.save(model.state_dict(), f"lstm_{RUN_NAME}.pth")
+
+    val_loss_save.append(val_loss)
 
     print(
         f"Epoch [{epoch+1}/{NUM_EPOCHS}] "
         f"| Train Loss: {train_loss:.4f} "
         f"| Validation Loss: {val_loss:.4f}"
     )
-
-
-# Save model
-torch.save(
-    model.state_dict(),
-    "lstm_model.pth"
-)
 
 
 # Save loss history
@@ -151,6 +157,10 @@ losses_df = pd.DataFrame({
     "val_loss": val_loss_save
 })
 
-losses_df.to_csv("lstm_training_losses.csv", index=False)
+losses_df.to_csv(f"lstm_{RUN_NAME}_losses.csv", index=False)
 
-print("Training finished. LSTM model saved!")
+best = min(val_loss_save)
+print(f"\nRUN {RUN_NAME}")
+print(f"  hidden={HIDDEN_DIM} layers={NUM_LAYERS} dropout={DROPOUT} emb={EMBEDDING_DIM}")
+print(f"  BEST val loss: {best:.4f} at epoch {val_loss_save.index(best) + 1}")
+print(f"  saved: lstm_{RUN_NAME}.pth and lstm_{RUN_NAME}_losses.csv")
