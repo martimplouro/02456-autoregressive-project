@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 
 from protgen.data import ProteinDataset
 from protgen.models.gru import GRULanguageModel
-from protgen.models.classifier_with_gru import GruClassifier
+from protgen.models.predictive_model import GruClassifier
 
 BATCH_SIZE = 32
 NUM_EPOCHS = 20
