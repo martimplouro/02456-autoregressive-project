@@ -1,3 +1,5 @@
+import os
+
 import torch
 import torch.nn as nn
 import pandas as pd
@@ -6,7 +8,6 @@ from torch.utils.data import DataLoader
 from protgen.data import ProteinDataset
 from protgen.models.lstm import LSTMLanguageModel
 
-import os
 
 RUN_NAME      = os.environ.get("RUN_NAME", "ref")
 NUM_EPOCHS    = int(os.environ.get("NUM_EPOCHS", 40))
@@ -15,10 +16,8 @@ HIDDEN_DIM    = int(os.environ.get("HIDDEN_DIM", 128))
 NUM_LAYERS    = int(os.environ.get("NUM_LAYERS", 2))
 DROPOUT       = float(os.environ.get("DROPOUT", 0.15))
 LEARNING_RATE = float(os.environ.get("LEARNING_RATE", 0.001))
+BATCH_SIZE = int(os.environ.get("BATCH_SIZE", 32))
 
-# Configuration
-BATCH_SIZE = 32
-LEARNING_RATE = 0.001
 
 VOCAB_SIZE = 23
 IGNORE_INDEX = -1
@@ -29,7 +28,11 @@ DEVICE = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
 )
 
+CONFIG = (f"emb={EMBEDDING_DIM} hidden={HIDDEN_DIM} layers={NUM_LAYERS} "
+          f"dropout={DROPOUT} lr={LEARNING_RATE} epochs={NUM_EPOCHS}")
+
 print(f"Run: {RUN_NAME} | device: {DEVICE}")
+print(f"Config: {CONFIG}")
 
 
 # Load datasets
@@ -52,11 +55,14 @@ val_loader = DataLoader(
 # Initialise model
 model = LSTMLanguageModel(
     vocab_size=VOCAB_SIZE,
-    embedding_dim=64,
-    hidden_dim=128,
-    num_layers=2,
-    dropout=0.15
+    embedding_dim=EMBEDDING_DIM,
+    hidden_dim=HIDDEN_DIM,
+    num_layers=NUM_LAYERS,
+    dropout=DROPOUT
 ).to(DEVICE)
+
+n_params = sum(p.numel() for p in model.parameters())
+print(f"Parameters: {n_params:,}")
 
 
 # Loss and optimiser
@@ -159,8 +165,18 @@ losses_df = pd.DataFrame({
 
 losses_df.to_csv(f"lstm_{RUN_NAME}_losses.csv", index=False)
 
+
+# Summary. The config is read back out of the saved checkpoint rather than from
+# the variables above, so this line cannot disagree with the weights on disk.
+state = torch.load(f"lstm_{RUN_NAME}.pth", map_location="cpu")
+saved_hidden = state["lstm.weight_hh_l0"].shape[0] // 4
+saved_emb = state["embedding.weight"].shape[1]
+saved_layers = sum(1 for k in state if k.startswith("lstm.weight_hh_l"))
+
 best = min(val_loss_save)
+
 print(f"\nRUN {RUN_NAME}")
-print(f"  hidden={HIDDEN_DIM} layers={NUM_LAYERS} dropout={DROPOUT} emb={EMBEDDING_DIM}")
+print(f"  requested: {CONFIG}")
+print(f"  in checkpoint: emb={saved_emb} hidden={saved_hidden} layers={saved_layers}")
+print(f"  parameters: {n_params:,}")
 print(f"  BEST val loss: {best:.4f} at epoch {val_loss_save.index(best) + 1}")
-print(f"  saved: lstm_{RUN_NAME}.pth and lstm_{RUN_NAME}_losses.csv")
