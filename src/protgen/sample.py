@@ -61,10 +61,10 @@ if __name__ == "__main__":
             vocab_size=23,
             embedding_dim=64,
             hidden_dim=256,
-            num_layers=2,
-            dropout=0.15
+            num_layers=3,
+            dropout=0.30
         )
-        model.load_state_dict(torch.load("lstm_B_long.pth", map_location="cpu"))
+        model.load_state_dict(torch.load("lstm_s2_h256_l3_d030.pth", map_location="cpu"))
         sample_fn = sample_proteins_lstm
 
     else:
