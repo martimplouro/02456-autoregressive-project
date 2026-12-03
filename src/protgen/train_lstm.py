@@ -10,7 +10,7 @@ from protgen.models.lstm import LSTMLanguageModel
 RUN_NAME = "Epochs40"
 
 EMBEDDING_DIM = 64
-HIDDEN_DIM = 256
+HIDDEN_DIM = 128
 NUM_LAYERS = 2
 DROPOUT = 0.15
 # ---------------------------------------------
