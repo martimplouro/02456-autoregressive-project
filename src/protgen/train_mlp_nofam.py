@@ -28,8 +28,8 @@ DEVICE = torch.device(
 print(f"Using device: {DEVICE}")
 
 
-train_dataset = ProteinDataset("/Users/leonorfrazao/DL/02456-autoregressive-project/data/train.csv")
-val_dataset = ProteinDataset("/Users/leonorfrazao/DL/02456-autoregressive-project/data/val.csv")
+train_dataset = ProteinDataset("data/train.csv")
+val_dataset = ProteinDataset("data/val.csv")
 
 train_loader = DataLoader(
     train_dataset,
@@ -65,7 +65,7 @@ optimizer = torch.optim.Adam(
 def prepare_batch(x, x_shifted):
 
     # Add padding to the left of each sequence
-    x_padded = torch.nn.functional.pad(x, (2, 0), value=PAD_TOKEN)
+    x_padded = torch.nn.functional.pad(x, (CONTEXT_SIZE-1, 0), value=PAD_TOKEN)
 
     # Extract sliding windows of tokens
     contexts = x_padded.unfold(dimension=1, size=CONTEXT_SIZE, step=1) 
@@ -90,93 +90,94 @@ def prepare_batch(x, x_shifted):
 train_loss_save =[]
 val_loss_save = []
 
-for epoch in range(NUM_EPOCHS):
+if __name__ == "__main__":
 
-    model.train()
+    for epoch in range(NUM_EPOCHS):
 
-    total_train_loss = 0
-    total_train_tokens = 0
+        model.train()
 
-    for x, x_shifted, _, length in train_loader:
+        total_train_loss = 0
+        total_train_tokens = 0
 
-        x = x.to(DEVICE)
-        x_shifted = x_shifted.to(DEVICE)
-
-        # Prepare model inputs and targets
-        contexts, targets = prepare_batch(
-            x, x_shifted
-        )
-
-        # Reset gradients
-        optimizer.zero_grad()
-
-        # Forward pass
-        logits = model(contexts)
-
-        # Calculate loss
-        loss = criterion(logits, targets)
-
-        # Backpropagation
-        loss.backward()
-
-        # Update weights
-        optimizer.step()
-
-        total_train_loss += loss.item() * targets.numel()
-        total_train_tokens += targets.numel()
-
-    train_loss = total_train_loss / total_train_tokens
-    train_loss_save.append(train_loss)
-
-    model.eval()
-
-    total_val_loss = 0
-    total_val_tokens = 0
-
-    with torch.no_grad():
-
-        for x, x_shifted, _, length in val_loader:
+        for x, x_shifted, _, length in train_loader:
 
             x = x.to(DEVICE)
             x_shifted = x_shifted.to(DEVICE)
 
+            # Prepare model inputs and targets
             contexts, targets = prepare_batch(
                 x, x_shifted
             )
 
+            # Reset gradients
+            optimizer.zero_grad()
+
+            # Forward pass
             logits = model(contexts)
 
+            # Calculate loss
             loss = criterion(logits, targets)
 
-            total_val_loss += loss.item() * targets.numel()
-            total_val_tokens += targets.numel()
+            # Backpropagation
+            loss.backward()
 
-    val_loss = total_val_loss / total_val_tokens
+            # Update weights
+            optimizer.step()
+
+            total_train_loss += loss.item() * targets.numel()
+            total_train_tokens += targets.numel()
+
+        train_loss = total_train_loss / total_train_tokens
+        train_loss_save.append(train_loss)
+
+        model.eval()
+
+        total_val_loss = 0
+        total_val_tokens = 0
+
+        with torch.no_grad():
+
+            for x, x_shifted, _, length in val_loader:
+
+                x = x.to(DEVICE)
+                x_shifted = x_shifted.to(DEVICE)
+
+                contexts, targets = prepare_batch(
+                    x, x_shifted
+                )
+
+                logits = model(contexts)
+
+                loss = criterion(logits, targets)
+
+                total_val_loss += loss.item() * targets.numel()
+                total_val_tokens += targets.numel()
+
+        val_loss = total_val_loss / total_val_tokens
 
 
-    val_loss_save.append(val_loss)
+        val_loss_save.append(val_loss)
 
-    print(
-        f"Epoch [{epoch + 1}/{NUM_EPOCHS}] "
-        f"| Train Loss: {train_loss:.4f} "
-        f"| Validation Loss: {val_loss:.4f}"
+        print(
+            f"Epoch [{epoch + 1}/{NUM_EPOCHS}] "
+            f"| Train Loss: {train_loss:.4f} "
+            f"| Validation Loss: {val_loss:.4f}"
+        )
+
+    torch.save(
+        model.state_dict(),
+        "mlp_nofamily.pth"
     )
+    losses_df = pd.DataFrame({
+        "epoch": range(1, NUM_EPOCHS + 1),
+        "train_loss": train_loss_save,
+        "val_loss": val_loss_save
+    })
 
-torch.save(
-    model.state_dict(),
-    "mlp_nofamily.pth"
-)
-losses_df = pd.DataFrame({
-    "epoch": range(1, NUM_EPOCHS + 1),
-    "train_loss": train_loss_save,
-    "val_loss": val_loss_save
-})
+    losses_df.to_csv("mlp_no_fam_training_losses.csv", index=False)
 
-losses_df.to_csv("mlp_no_fam_training_losses.csv", index=False)
+    print("Training finished. Model saved!")
 
-print("Training finished. Model saved!")
-
-if __name__ == "__main__":
 
     model.load_state_dict(
         torch.load("mlp_nofamily.pth", map_location='cpu')

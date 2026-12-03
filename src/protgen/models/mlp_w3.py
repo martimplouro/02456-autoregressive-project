@@ -52,9 +52,9 @@ class MLP_nofam(nn.Module):
 
         
 
-
-model = MLP_nofam()
-x = torch.randint(1, 23, (4, 3))
-#family = torch.randint(0, 3, (4,))
-logits = model(x)
-print(logits.shape)  # expect torch.Size([4, 23])
+if __name__ == "__main__": # only prints the tensor shape when the file is run from here, not when imported
+    model = MLP_nofam()
+    x = torch.randint(1, 23, (4, 3))
+    #family = torch.randint(0, 3, (4,))
+    logits = model(x)
+    print(logits.shape)  # expect torch.Size([4, 23])
