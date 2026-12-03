@@ -7,7 +7,7 @@ from protgen.data import ProteinDataset
 from protgen.models.lstm import LSTMLanguageModel
 
 # ---- change these per run -------------------
-RUN_NAME = "B_hidden256"
+RUN_NAME = "Epochs40"
 
 EMBEDDING_DIM = 64
 HIDDEN_DIM = 256
@@ -17,7 +17,7 @@ DROPOUT = 0.15
 
 # Configuration
 BATCH_SIZE = 32
-NUM_EPOCHS = 20
+NUM_EPOCHS = 40
 LEARNING_RATE = 0.001
 
 VOCAB_SIZE = 23
