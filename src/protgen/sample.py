@@ -21,9 +21,7 @@ def sample_proteins(model, train_dataset): # temos de ver se é necessário espe
 
 if __name__ == "__main__":
 
-    train_dataset = ProteinDataset(
-        r"data\train.csv"
-    )
+    train_dataset = ProteinDataset("data/train.csv")
 
     model = MLP_nofam(
         vocab_size=23,

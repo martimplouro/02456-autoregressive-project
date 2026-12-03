@@ -25,8 +25,8 @@ DEVICE = torch.device(
 print(f"Using device: {DEVICE}")
 
 
-train_dataset = ProteinDataset(r"C:\Users\migue\Desktop\DTU\Fall 26\DL\PROJECT\02456-autoregressive-project\data\train.csv")
-val_dataset = ProteinDataset(r"C:\Users\migue\Desktop\DTU\Fall 26\DL\PROJECT\02456-autoregressive-project\data\val.csv")
+train_dataset = ProteinDataset("data/train.csv")
+val_dataset = ProteinDataset("data/val.csv")
 
 train_loader = DataLoader(
     train_dataset,

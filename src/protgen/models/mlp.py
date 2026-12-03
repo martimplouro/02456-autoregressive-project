@@ -56,9 +56,9 @@ class MLP(nn.Module):
 
         return logits
 
-
-model = MLP()
-x = torch.randint(1, 23, (4, 3))
-family = torch.randint(0, 3, (4,))
-logits = model(x, family)
-print(logits.shape)
+if __name__ == "__main__": # only prints the tensor shape when the file is run from here, not when imported
+    model = MLP()
+    x = torch.randint(1, 23, (4, 3))
+    family = torch.randint(0, 3, (4,))
+    logits = model(x, family)
+    print(logits.shape)
