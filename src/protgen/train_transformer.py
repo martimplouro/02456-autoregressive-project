@@ -17,7 +17,7 @@ VOCAB_SIZE = 23
 IGNORE_INDEX = -1
 
 train_dataset = ProteinDataset("data/train.csv")
-val_dataset = ProteinDataset("data/train.csv")
+val_dataset = ProteinDataset("data/val.csv")
 train_loader = DataLoader(train_dataset, batch_size=32, shuffle=True)
 val_loader = DataLoader(val_dataset, batch_size=32, shuffle=False)
 
