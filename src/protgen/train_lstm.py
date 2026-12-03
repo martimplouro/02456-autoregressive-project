@@ -7,10 +7,10 @@ from protgen.data import ProteinDataset
 from protgen.models.lstm import LSTMLanguageModel
 
 # ---- change these per run -------------------
-RUN_NAME = "baseline"
+RUN_NAME = "B_hidden256"
 
 EMBEDDING_DIM = 64
-HIDDEN_DIM = 128
+HIDDEN_DIM = 256
 NUM_LAYERS = 2
 DROPOUT = 0.15
 # ---------------------------------------------
@@ -52,10 +52,10 @@ val_loader = DataLoader(
 # Initialise model
 model = LSTMLanguageModel(
     vocab_size=VOCAB_SIZE,
-    embedding_dim=EMBEDDING_DIM,
-    hidden_dim=HIDDEN_DIM,
-    num_layers=NUM_LAYERS,
-    dropout=DROPOUT
+    embedding_dim=64,
+    hidden_dim=128,
+    num_layers=2,
+    dropout=0.15
 ).to(DEVICE)
 
 
