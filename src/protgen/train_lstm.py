@@ -1,3 +1,5 @@
+# lstm_training_losses.csv came from the run s2_h256_l3_d030
+
 import torch
 import torch.nn as nn
 import pandas as pd
