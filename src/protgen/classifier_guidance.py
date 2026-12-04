@@ -8,8 +8,8 @@ from protgen.data import ProteinDataset
 from protgen.models.lstm import LSTMLanguageModel
 from protgen.models.predictive_model import LSTMClassifier
 
-N_SAMPLES = int(os.environ.get("N_SAMPLES", 200))
-LAMBDA = float(os.environ.get("LAMBDA", 3))
+N_SAMPLES = 20
+LAMBDA = 2
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -83,32 +83,3 @@ proteins_sampled = pd.DataFrame({"sequence": proteins})
 
 proteins_sampled.to_csv(f"results/sequences/guided_lam{LAMBDA}.csv", index=False)
 print(f"{N_SAMPLES} sequences to results/sequences/guided_lam{LAMBDA}.csv")
-
-'''
-print(proteins)
-
-with torch.no_grad():
-
-    for protein in proteins:
-
-        # Codificar a sequência
-        x = train_dataset.encode(protein).unsqueeze(0)
-
-        length = torch.tensor([len(protein)], dtype=torch.int64)
-
-        complete = torch.tensor([True])
-
-        # Previsão do classificador
-        logits = predictive_model(x, length, complete)
-
-        probabilities = torch.softmax(logits, dim=1)
-
-        predicted_family = probabilities.argmax(dim=1).item()
-
-        print(
-            f"Proteína: {protein[:30]}... | "
-            f"Família prevista: {predicted_family} | "
-            f"Probabilidade da família pretendida: "
-            f"{probabilities[0, 1].item():.4f}"
-        )
-'''
