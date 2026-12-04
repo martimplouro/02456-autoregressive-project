@@ -26,14 +26,14 @@ val_dataset = ProteinDataset("data/val.csv")
 train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
 val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False)
 
+best_val_loss = float("inf")
+
 for epoch in range(num_epochs):
 
     model.train()
     total_loss = 0
-    runs = 0
+
     for x, x_shifted, label, length in train_loader:
-        runs +=1
-        print(runs)
         x = x.to(device)
         x_shifted = x_shifted.to(device)
         label = label.to(device)
@@ -108,10 +108,20 @@ for epoch in range(num_epochs):
     conditional_loss /= len(val_loader)
     unconditional_loss /= len(val_loader)
 
+    # Save best checkpoint
+    if conditional_loss < best_val_loss:
+        best_val_loss = conditional_loss
+
+        torch.save({
+            "epoch": epoch + 1,
+            "model_state_dict": model.state_dict(),
+            "best_val_loss": best_val_loss,
+        }, "protein_lstm_cfg_best.pth")
+
+        print(f"New best model saved! Loss: {best_val_loss:.4f}")
+
+    print("-" * 50)
+
     print(f"Conditional Validation Loss: {conditional_loss:.4f}")
     print(f"Unconditional Validation Loss: {unconditional_loss:.4f}")
     print("-" * 50)
-
-
-# Save model
-torch.save(model.state_dict(), "protein_gru_cfg.pth")
