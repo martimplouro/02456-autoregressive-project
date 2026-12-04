@@ -54,3 +54,5 @@ class LSTM_ClassifierFree(nn.Module):
         output, hidden = self.lstm(x)
 
         logits = self.l_out(output)
+
+        return logits

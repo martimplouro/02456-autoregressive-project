@@ -5,15 +5,15 @@ import pandas as pd
 from torch.utils.data import DataLoader
 
 from protgen.data import ProteinDataset
-from protgen.models import LSTM_ClassifierFree
+from protgen.models.cfg import LSTM_ClassifierFree
 
 # Configuration
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
+print(device)
 model = LSTM_ClassifierFree().to(device)
 
 optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
-criterion = nn.CrossEntropyLoss()
+criterion = nn.CrossEntropyLoss(ignore_index=-1)
 
 null_label = 3
 p_drop = 0.1
@@ -30,9 +30,10 @@ for epoch in range(num_epochs):
 
     model.train()
     total_loss = 0
-
+    runs = 0
     for x, x_shifted, label, length in train_loader:
-
+        runs +=1
+        print(runs)
         x = x.to(device)
         x_shifted = x_shifted.to(device)
         label = label.to(device)
