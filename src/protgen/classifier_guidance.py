@@ -2,8 +2,8 @@ import torch
 import torch.nn.functional as F
 
 from protgen.data import ProteinDataset
-from protgen.models.gru import GRULanguageModel
-from protgen.models.predictive_model import GruClassifier
+from protgen.models.lstm import LSTMLanguageModel
+from protgen.models.predictive_model import LSTMClassifier
 
 N_SAMPLES = 5
 LAMBDA = 0
@@ -46,10 +46,10 @@ if __name__ == "__main__":
 
     train_dataset = ProteinDataset("data/train.csv")
 
-    generative_model = GRULanguageModel()
-    generative_model.load_state_dict(torch.load("gru_model.pth", map_location="cpu"))
+    generative_model = LSTMLanguageModel()
+    generative_model.load_state_dict(torch.load("lstm_model.pth", map_location="cpu"))
 
-    predictive_model = GruClassifier(generative_model)
+    predictive_model = LSTMClassifier(generative_model)
     predictive_model.load_state_dict(torch.load("predictive_model.pth", map_location="cpu"))
 
     generative_model.eval()
@@ -59,6 +59,3 @@ if __name__ == "__main__":
         proteins = [guided_sample_protein(train_dataset, generative_model, predictive_model, target_family=1, lambda_guidance=LAMBDA) for _ in range(N_SAMPLES)]
 
 print(proteins)
-
-
-

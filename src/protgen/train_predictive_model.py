@@ -10,8 +10,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from protgen.data import ProteinDataset
-from protgen.models.gru import GRULanguageModel
-from protgen.models.predictive_model import GruClassifier
+from protgen.models.lstm import LSTMLanguageModel
+from protgen.models.predictive_model import LSTMClassifier
 
 BATCH_SIZE = 32
 NUM_EPOCHS = 20
@@ -28,11 +28,11 @@ val_dataset = ProteinDataset("data/val.csv")
 train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
 val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False)
 
-pretrained_model = GRULanguageModel()
-pretrained_model.load_state_dict(torch.load("gru_model.pth", map_location=device))
+pretrained_model = LSTMLanguageModel()
+pretrained_model.load_state_dict(torch.load("lstm_model.pth", map_location=device))
 pretrained_model = pretrained_model.to(device)
 
-model = GruClassifier(pretrained_model).to(device)
+model = LSTMClassifier(pretrained_model).to(device)
 
 criterion = nn.CrossEntropyLoss()
 optimizer = optim.Adam(model.linear.parameters(), lr=LEARNING_RATE) # ver se é o melhor optimizer
@@ -50,7 +50,7 @@ for epoch in range(NUM_EPOCHS):
         train_count = {ratio: 0 for ratio in lenght_ratios}
 
         model.train()
-        model.gru.dropout = 0.0 # se for na cpu tirar isto e meter o que está em baixo; supostamente o resultado é o mesmo mas não tenho a certeza
+        model.lstm.dropout = 0.0 # se for na cpu tirar isto e meter o que está em baixo; supostamente o resultado é o mesmo mas não tenho a certeza
         '''
         model.embedding.eval()
         model.gru.eval()
