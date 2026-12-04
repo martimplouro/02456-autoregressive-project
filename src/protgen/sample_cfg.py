@@ -8,10 +8,10 @@ from protgen.data import ProteinDataset
 
 
 # Configuration
-N_SAMPLES = 100
+N_SAMPLES = 500
 NUM_FAMILIES = 3
 
-GUIDANCE_WEIGHT = 0.0
+GUIDANCE_WEIGHT = 1.0
 MAX_LENGTH = 127
 
 NULL_LABEL = 3
