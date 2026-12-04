@@ -1,6 +1,13 @@
 import torch
 import torch.nn.functional as F
 
+from protgen.data import ProteinDataset
+from protgen.models.gru import GRULanguageModel
+from protgen.models.predictive_model import GruClassifier
+
+N_SAMPLES = 5
+LAMBDA = 0
+
 def guided_sample_protein(train_dataset, generative_model, predictive_model, target_family, lambda_guidance, max_length=127): # checkar o max length
     sampled_sequence = [1] # <BOS>
     valid_tokens = list(range(3, 23))
@@ -17,7 +24,7 @@ def guided_sample_protein(train_dataset, generative_model, predictive_model, tar
             candidate_sequences = []
             
             for token in valid_tokens:
-                candidate_sequence = sampled_sequence + [token]
+                candidate_sequence = sampled_sequence[1:] + [token]
                 candidate_sequences.append(candidate_sequence)
             
             candidates = torch.tensor(candidate_sequences)
@@ -33,6 +40,25 @@ def guided_sample_protein(train_dataset, generative_model, predictive_model, tar
         sampled_sequence.append(next_token)
 
     return train_dataset.decode(torch.tensor(sampled_sequence[1:]))
+
+
+if __name__ == "__main__":
+
+    train_dataset = ProteinDataset("data/train.csv")
+
+    generative_model = GRULanguageModel()
+    generative_model.load_state_dict(torch.load("gru_model.pth", map_location="cpu"))
+
+    predictive_model = GruClassifier(generative_model)
+    predictive_model.load_state_dict(torch.load("predictive_model.pth", map_location="cpu"))
+
+    generative_model.eval()
+    predictive_model.eval()
+
+    with torch.no_grad():
+        proteins = [guided_sample_protein(train_dataset, generative_model, predictive_model, target_family=1, lambda_guidance=LAMBDA) for _ in range(N_SAMPLES)]
+
+print(proteins)
 
 
 
