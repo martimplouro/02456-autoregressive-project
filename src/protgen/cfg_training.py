@@ -146,11 +146,8 @@ for epoch in range(num_epochs):
 
         print(f"New best model saved! Loss: {best_val_loss:.4f}")
 
-    print("-" * 50)
-
     print(f"Conditional Validation Loss: {conditional_loss:.4f}")
     print(f"Unconditional Validation Loss: {unconditional_loss:.4f}")
-    print("-" * 50)
 
 
 losses_df = pd.DataFrame({

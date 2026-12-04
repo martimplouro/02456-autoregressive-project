@@ -9,8 +9,7 @@ from protgen.data import ProteinDataset
 MODEL = "mlp" # "mlp" ou "lstm"
 N_SAMPLES = 500
 
-
-# MLP: 3 previous tokens -> predict next 
+ 
 def sample_proteins(model, train_dataset):
     sampled_sequence = [0, 0, 1]  # <PAD>, <PAD>, <BOS>
     max_lenght = 127 # maior comprimento dos samples = maior comprimento real 
@@ -20,19 +19,18 @@ def sample_proteins(model, train_dataset):
         logits[0, 0] = -float("inf")  # para não fazer sample do <PAD>
         logits[0, 1] = -float("inf")  # para não fazer sample do <BOS>
         output = torch.distributions.Categorical(logits=logits).sample().item()
-        if output == 2:  # <EOS>
+        if output == 2: 
             break
         sampled_sequence.append(output)
     return train_dataset.decode(torch.tensor(sampled_sequence[3:]))
 
 
-# LSTM: whole sequence -> from the last position predict the next one
 def sample_proteins_lstm(model, train_dataset):
     sampled_sequence = [1]  # <BOS>
     max_lenght = 127
     for i in range(max_lenght):
         context = torch.tensor([sampled_sequence])
-        logits = model(context)[0, -1]  # last position only
+        logits = model(context)[0, -1]
         logits[0] = -float("inf")  # para não fazer sample do <PAD>
         logits[1] = -float("inf")  # para não fazer sample do <BOS>
         output = torch.distributions.Categorical(logits=logits).sample().item()

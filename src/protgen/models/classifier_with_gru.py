@@ -13,7 +13,7 @@ class GruClassifier(nn.Module):
         for parameter in self.embedding.parameters():
             parameter.requires_grad = False
         for parameter in self.gru.parameters():
-            parameter.requires_gard = False
+            parameter.requires_grad = False
 
         self.linear = nn.Linear(hidden_dim, num_families)
 

@@ -7,7 +7,7 @@ class LSTMClassifier(nn.Module):
         super().__init__()
 
         self.embedding = pretrained_model.embedding
-        self.lstm = pretrained_model.lstm # returns only the lstm, withouth the forward layer
+        self.lstm = pretrained_model.lstm 
 
         for parameter in self.embedding.parameters():
             parameter.requires_grad = False
@@ -34,8 +34,7 @@ class LSTMClassifier(nn.Module):
 
         positions = torch.tensor(positions, dtype=torch.int64, device=output.device)
 
-        output = output[batch_indices, positions] # retorna apenas uma representação para cada proteina em vez de uma representação para cada aminoácido
-
+        output = output[batch_indices, positions] 
         logits = self.linear(output)
 
         return logits

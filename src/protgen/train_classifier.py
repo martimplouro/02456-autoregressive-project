@@ -21,7 +21,6 @@ DEVICE = torch.device(
 
 print(f"Using device: {DEVICE}")
 
-# Load datasets
 train_dataset = ProteinDataset("data/train.csv")
 val_dataset = ProteinDataset("data/val.csv")
 test_dataset = ProteinDataset("data/test.csv")
@@ -44,14 +43,12 @@ test_loader = DataLoader(
     shuffle=False
 )
 
-# Initialise classifier
 model = Classifier(
     vocab_size=VOCAB_SIZE,
     num_families=NUM_FAMILIES,
     sequence_length=129
 ).to(DEVICE)
 
-# Loss and optimiser
 criterion = nn.CrossEntropyLoss()
 optimizer = torch.optim.Adam(
     model.parameters(),
@@ -63,7 +60,6 @@ val_loss_save = []
 
 best_val_loss = float("inf")
 
-# Training and validation
 for epoch in range(NUM_EPOCHS):
 
     model.train()

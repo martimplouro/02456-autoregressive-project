@@ -6,7 +6,6 @@ from torch.utils.data import DataLoader
 from protgen.data import ProteinDataset
 from protgen.models.mlp_w3 import MLP_nofam
 
-# Configuration. Chosen by the hyperparameter sweep in mlp_hyperparameters_study/.
 BATCH_SIZE = 32
 NUM_EPOCHS = 40
 LEARNING_RATE = 0.001
@@ -43,9 +42,6 @@ val_loader = DataLoader(
     batch_size=BATCH_SIZE,
     shuffle=False
 )
-
-
-# Initialise model
 model = MLP_nofam(
     vocab_size=VOCAB_SIZE,
     embedding_dim=EMBEDDING_DIM,
@@ -56,7 +52,6 @@ model = MLP_nofam(
 print(f"Parameters: {sum(p.numel() for p in model.parameters()):,}")
 
 
-# Loss and optimiser
 criterion = nn.CrossEntropyLoss()
 
 optimizer = torch.optim.Adam(
@@ -66,30 +61,21 @@ optimizer = torch.optim.Adam(
 
 
 def prepare_batch(x, x_shifted):
-    """Turn padded sequences into (context, next token) pairs for the MLP."""
 
-    # Add padding to the left of each sequence
     x_padded = torch.nn.functional.pad(x, (CONTEXT_SIZE - 1, 0), value=PAD_TOKEN)
 
-    # Extract sliding windows of tokens
     contexts = x_padded.unfold(dimension=1, size=CONTEXT_SIZE, step=1)
 
-    # Flatten batch and sequence dimensions
     contexts = contexts.reshape(-1, CONTEXT_SIZE)
     targets = x_shifted.reshape(-1)
 
-    # Drop positions without a valid target
     mask = targets != IGNORE_INDEX
 
     return contexts[mask], targets[mask]
 
-
-# Store losses
 train_loss_save = []
 val_loss_save = []
 
-
-# Training
 for epoch in range(NUM_EPOCHS):
 
     model.train()
@@ -119,8 +105,6 @@ for epoch in range(NUM_EPOCHS):
     train_loss = total_train_loss / total_train_tokens
     train_loss_save.append(train_loss)
 
-
-    # Validation
     model.eval()
 
     total_val_loss = 0
@@ -144,7 +128,6 @@ for epoch in range(NUM_EPOCHS):
 
     val_loss = total_val_loss / total_val_tokens
 
-    # Save the checkpoint only when validation improves
     if not val_loss_save or val_loss < min(val_loss_save):
         torch.save(model.state_dict(), "mlp_nofamily.pth")
 
@@ -155,9 +138,7 @@ for epoch in range(NUM_EPOCHS):
         f"| Train Loss: {train_loss:.4f} "
         f"| Validation Loss: {val_loss:.4f}"
     )
-
-
-# Save loss history
+    
 losses_df = pd.DataFrame({
     "epoch": range(1, NUM_EPOCHS + 1),
     "train_loss": train_loss_save,

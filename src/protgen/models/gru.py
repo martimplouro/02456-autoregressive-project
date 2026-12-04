@@ -15,14 +15,12 @@ class GRULanguageModel(nn.Module):
     ):
         super().__init__()
 
-        # Amino acid embedding
         self.embedding = nn.Embedding(
             vocab_size,
             embedding_dim,
             padding_idx=0
         )
 
-        # GRU receives only amino acid embeddings
         self.gru = nn.GRU(
             input_size=embedding_dim,
             hidden_size=hidden_dim,
@@ -31,7 +29,6 @@ class GRULanguageModel(nn.Module):
             dropout=dropout if num_layers > 1 else 0,
         )
 
-        # Predict next amino acid
         self.fc = nn.Linear(hidden_dim, vocab_size)
 
     def forward(self, x):

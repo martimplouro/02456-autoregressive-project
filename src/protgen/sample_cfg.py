@@ -27,9 +27,9 @@ predictive_model.load_state_dict(torch.load("predictive_model.pth", map_location
 
 generative_model.to(DEVICE).eval()
 predictive_model.to(DEVICE).eval()
-# LSTM with Classifier-Free Guidance
+
 accuracy_list = []
-for weight in [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0]:  # Different guidance weights to test
+for weight in [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0]:
 
     def sample_proteins_cfg(model, train_dataset, family):
 
@@ -43,7 +43,6 @@ for weight in [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0]:  # Different guidance weights
                 device=DEVICE
             )
 
-            # Conditional prediction
             family_label = torch.tensor(
                 [family],
                 dtype=torch.long,
@@ -52,7 +51,6 @@ for weight in [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0]:  # Different guidance weights
 
             cond_logits = model(context, family_label)[0, -1]
 
-            # Unconditional prediction
             null_label = torch.tensor(
                 [NULL_LABEL],
                 dtype=torch.long,
@@ -61,26 +59,21 @@ for weight in [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0]:  # Different guidance weights
 
             uncond_logits = model(context, null_label)[0, -1]
 
-            # Convert logits to log probabilities
             log_cond = F.log_softmax(cond_logits, dim=-1)
             log_uncond = F.log_softmax(uncond_logits, dim=-1)
 
-            # Classifier-Free Guidance
             guided_logits = (
                 (1 + weight) * log_cond
                 - weight * log_uncond
             )
 
-            # Prevent sampling PAD and BOS
             guided_logits[0] = -float("inf")
             guided_logits[1] = -float("inf")
 
-            # Sample next amino acid
             output = torch.distributions.Categorical(
                 logits=guided_logits
             ).sample().item()
 
-            # Stop at EOS
             if output == 2:
                 break
 
@@ -93,7 +86,6 @@ for weight in [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0]:  # Different guidance weights
 
         train_dataset = ProteinDataset("data/train.csv")
 
-        # Load model (use the same architecture as during training)
         model = LSTM_ClassifierFree().to(DEVICE)
 
         checkpoint = torch.load(
@@ -108,10 +100,8 @@ for weight in [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0]:  # Different guidance weights
         print(f"Loaded checkpoint from epoch {checkpoint['epoch']}")
         print(f"Best validation loss: {checkpoint['best_val_loss']:.4f}")
 
-        # Generate approximately equally many sequences per family
-        family_labels = [1] * N_SAMPLES #change here to generate sequences guided towards a specific family
+        family_labels = [1] * N_SAMPLES 
 
-        # Shuffle family order
         import random
         random.shuffle(family_labels)
 

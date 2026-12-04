@@ -61,30 +61,25 @@ optimizer = torch.optim.Adam(
 
 def prepare_batch(x, x_shifted, family):
 
-    # Add padding to the left of each sequence
     x_padded = torch.nn.functional.pad(
         x,
         (CONTEXT_SIZE - 1, 0),
         value=PAD_TOKEN
     )
 
-    # Extract sliding windows of tokens
     contexts = x_padded.unfold(
         dimension=1,
         size=CONTEXT_SIZE,
         step=1
     )
 
-    # Flatten batch and sequence dimensions
     contexts = contexts.reshape(-1, CONTEXT_SIZE)
     targets = x_shifted.reshape(-1)
 
-    # Repeat family labels for every token
     families = family.unsqueeze(1).expand(
         -1, x.shape[1]
     ).reshape(-1)
 
-    # Ignore positions without a valid target
     mask = targets != IGNORE_INDEX
 
     return contexts[mask], targets[mask], families[mask]
@@ -105,24 +100,18 @@ for epoch in range(NUM_EPOCHS):
         x_shifted = x_shifted.to(DEVICE)
         y = y.to(DEVICE)
 
-        # Prepare model inputs and targets
         contexts, targets, families = prepare_batch(
             x, x_shifted, y
         )
 
-        # Reset gradients
         optimizer.zero_grad()
 
-        # Forward pass
         logits = model(contexts, families)
 
-        # Calculate loss
         loss = criterion(logits, targets)
 
-        # Backpropagation
         loss.backward()
 
-        # Update weights
         optimizer.step()
 
         total_train_loss += loss.item() * targets.numel()

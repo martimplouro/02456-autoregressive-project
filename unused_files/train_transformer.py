@@ -41,13 +41,7 @@ for epoch in range(NUM_EPOCHS):
         for x, x_shifted, _, _ in train_loader:
 
                 output = model(x)
-                loss = criterion(output.reshape(-1, VOCAB_SIZE), x_shifted.reshape(-1)) # foi o chat que disse para dar reshape, tenho a certeza se é necessário mas deve ser
-
-                optimizer.zero_grad()
-                loss.backward()
-
-                optimizer.step()
-                step += 1
+                loss = criterion(output.reshape(-1, VOCAB_SIZE), x_shifted.reshape(-1)) 
 
                 epoch_train_loss += loss.item()
 

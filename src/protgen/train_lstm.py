@@ -6,7 +6,6 @@ from torch.utils.data import DataLoader
 from protgen.data import ProteinDataset
 from protgen.models.lstm import LSTMLanguageModel
 
-# Configuration. Chosen by the hyperparameter sweep in lstm_hyperparameters_study/.
 BATCH_SIZE = 32
 NUM_EPOCHS = 40
 LEARNING_RATE = 0.001
@@ -135,7 +134,6 @@ for epoch in range(NUM_EPOCHS):
 
     val_loss = total_val_loss / total_val_tokens
 
-    # Save the checkpoint only when validation improves
     if not val_loss_save or val_loss < min(val_loss_save):
         torch.save(model.state_dict(), "lstm_model.pth")
 
@@ -147,8 +145,6 @@ for epoch in range(NUM_EPOCHS):
         f"| Validation Loss: {val_loss:.4f}"
     )
 
-
-# Save loss history
 losses_df = pd.DataFrame({
     "epoch": range(1, NUM_EPOCHS + 1),
     "train_loss": train_loss_save,

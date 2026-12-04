@@ -51,8 +51,7 @@ for epoch in range(NUM_EPOCHS):
                 x_shifted = x_shifted.to(device)
 
                 output = model(x)
-                loss = criterion(output.reshape(-1, VOCAB_SIZE), x_shifted.reshape(-1)) # foi o chat que disse para dar reshape, tenho a certeza se é necessário mas deve ser
-
+                loss = criterion(output.reshape(-1, VOCAB_SIZE), x_shifted.reshape(-1))
                 optimizer.zero_grad()
                 loss.backward()
 
