@@ -91,11 +91,6 @@ for weight in weights_list:
         print(f"Best validation loss: {checkpoint['best_val_loss']:.4f}")
 
         family_labels = [1] * N_SAMPLES
-<<<<<<< HEAD
-        import random
-        random.shuffle(family_labels)
-=======
->>>>>>> ca83a46 (cfg sampling script, model exports, train_lstm)
 
         with torch.no_grad():
 
