@@ -75,7 +75,7 @@ def sample_proteins_cfg(model, train_dataset, family):
 
         sampled_sequence.append(output)
 
-    return sampled_sequence
+    return train_dataset.decode(torch.tensor(sampled_sequence[1:]))
 
 
 if __name__ == "__main__":
@@ -98,8 +98,7 @@ if __name__ == "__main__":
     print(f"Best validation loss: {checkpoint['best_val_loss']:.4f}")
 
     # Generate approximately equally many sequences per family
-    family_labels = [1] * N_SAMPLES #change here to generate sequences guided towards a specific family
-
+    family_labels = [i % NUM_FAMILIES for i in range(N_SAMPLES)]
     # Shuffle family order
     import random
     random.shuffle(family_labels)
@@ -107,8 +106,6 @@ if __name__ == "__main__":
     with torch.no_grad():
 
         proteins = []
-        families = []
-        tokens = []
 
         for i, family in enumerate(family_labels):
 
@@ -119,32 +116,18 @@ if __name__ == "__main__":
             )
 
             
-            tokens.append(id_s)
-            proteins.append(train_dataset.decode(torch.tensor(id_s)))
-            families.append(family)
+            proteins.append(id_s)
 
             if (i + 1) % 50 == 0:
                 print(f"Generated {i + 1}/{N_SAMPLES}")
 
-    # Save results
-    results = pd.DataFrame({
-        "sequence": proteins
-    })
-
-    results.to_csv(
-        "results/sequences/cfg_generated.csv",
-        index=False
-    )
-
-    tokens = [tokens + [2] for tokens in tokens]
 
     results_as_tokens = pd.DataFrame({
-        "sequence": tokens,
-        "length": [len(seq)-2 for seq in tokens]
+        "sequence": proteins
     })
     
     results_as_tokens.to_csv(
-        "results/sequences/cfg_generated_tokens.csv",
+        "results/sequences/cfg_generated_proteins.csv",
         index=False
     )
 
