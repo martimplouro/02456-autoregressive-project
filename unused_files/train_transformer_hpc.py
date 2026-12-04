@@ -7,7 +7,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from protgen.data import ProteinDataset
-from protgen.models.transformer import TransformerLanguageModel
+from transformer import TransformerLanguageModel
 
 
 BATCH_SIZE = 32

@@ -62,4 +62,3 @@ ax2.grid(alpha=0.3)
 
 plt.tight_layout()
 plt.savefig("lstm_sweep.png")
-print("wrote lstm_sweep.png")

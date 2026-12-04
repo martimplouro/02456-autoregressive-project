@@ -5,7 +5,7 @@ import pandas as pd
 from torch.utils.data import DataLoader
 
 from protgen.data import ProteinDataset
-from protgen.models.gru import GRULanguageModel
+from gru import GRULanguageModel
 from time import time
 
 # Configuration
