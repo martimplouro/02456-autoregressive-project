@@ -1,3 +1,5 @@
+#não usar porque o mlp não é suposto usar as familias como input
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -55,10 +57,3 @@ class MLP(nn.Module):
         logits = self.fc2(x)
 
         return logits
-
-if __name__ == "__main__": # only prints the tensor shape when the file is run from here, not when imported
-    model = MLP()
-    x = torch.randint(1, 23, (4, 3))
-    family = torch.randint(0, 3, (4,))
-    logits = model(x, family)
-    print(logits.shape)
