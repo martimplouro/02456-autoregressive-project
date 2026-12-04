@@ -42,8 +42,8 @@ class LSTM_ClassifierFree(nn.Module): #igual ao LSTM mas com a possibilidade de 
     
         family_emb = self.family_embedding(y)
 
-        family_emb = family_emb.unsqueeze(1).expand( #isto faz com que o embeding da familia seja expandido
-        ) #para que tenha as mesmas dimensioes de x, para que possamos concatenar os dois
+        family_emb = family_emb.unsqueeze(1).expand(-1, x.size(1), -1) #isto faz com que o embeding da familia seja expandido para que tenha as mesmas dimensioes de x, para que possamos concatenar os dois
+
 
         x = torch.cat([x, family_emb], dim=-1)
 
