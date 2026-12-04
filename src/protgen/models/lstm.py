@@ -8,11 +8,11 @@ class LSTMLanguageModel(nn.Module):
         self,
         vocab_size=23,
         embedding_dim=64,
-        hidden_dim=128,
-        num_layers=2,
-        dropout=0.15
+        hidden_dim=256,
+        num_layers=3,
+        dropout=0.30
     ):
-        super().__init__()
+        super().__init__()  
 
         # Amino acid embedding
         self.embedding = nn.Embedding(
