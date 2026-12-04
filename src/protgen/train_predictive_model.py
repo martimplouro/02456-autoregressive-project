@@ -71,7 +71,7 @@ for epoch in range(NUM_EPOCHS):
                         if ratio == 1:
                                x_partial[i, n + 2:] = 0 # keeps EOS
                         else:
-                               x_partial[i, n + 1:] = 0 # removes EOS for partial sequences
+                               x_partial[i, n + 1:] = 0 
 
                 complete = torch.full((x.size(0),), ratio == 1, dtype=torch.bool, device=device)
                 output = model(x_partial, length, complete)
