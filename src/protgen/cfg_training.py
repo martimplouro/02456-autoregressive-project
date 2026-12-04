@@ -28,6 +28,10 @@ val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False)
 
 best_val_loss = float("inf")
 
+train_loss_save = []
+val_conditional_loss_save = []
+val_unconditional_loss_save = []
+
 for epoch in range(num_epochs):
 
     model.train()
@@ -107,6 +111,10 @@ for epoch in range(num_epochs):
 
     conditional_loss /= len(val_loader)
     unconditional_loss /= len(val_loader)
+
+    train_loss_save.append(average_loss)
+    val_conditional_loss_save.append(conditional_loss)
+    val_unconditional_loss_save.append(unconditional_loss)
 
     # Save best checkpoint
     if conditional_loss < best_val_loss:
