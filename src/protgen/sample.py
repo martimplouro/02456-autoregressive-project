@@ -6,7 +6,7 @@ from protgen.models.lstm import LSTMLanguageModel
 from protgen.data import ProteinDataset
 
 # Este ficheiro dá sample do MLP e do lstm, basta definir qual em MODEL e o numero de samples a gerar em N_SAMPLES
-MODEL = "lstm" # "mlp_w3" ou "lstm"
+MODEL = "mlp" # "mlp" ou "lstm"
 N_SAMPLES = 500
 
 
@@ -51,7 +51,7 @@ if __name__ == "__main__":
             vocab_size=23,
             embedding_dim=32,
             context_size=3,
-            hidden_dim=128
+            hidden_dim=512
         )
         model.load_state_dict(torch.load("mlp_nofamily.pth", map_location="cpu"))
         sample_fn = sample_proteins
@@ -64,7 +64,7 @@ if __name__ == "__main__":
             num_layers=3,
             dropout=0.30
         )
-        model.load_state_dict(torch.load("lstm_s2_h256_l3_d030.pth", map_location="cpu"))
+        model.load_state_dict(torch.load("lstm_model.pth", map_location="cpu"))
         sample_fn = sample_proteins_lstm
 
     else:
