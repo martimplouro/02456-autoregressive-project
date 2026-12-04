@@ -1,4 +1,3 @@
-
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -10,13 +9,15 @@ class MLP_nofam(nn.Module):
         self,
         vocab_size=23, #numero de aminoacidos que podemos prever mais o start, end e o padding
         embedding_dim=32, #tem a ver com embedding
-        #family_embedding_dim=8,
         context_size=3, #numero de aminoacidos que vamos usar para prever o proximo
-        hidden_dim=128 #numero de neuronios
+        hidden_dim=512 #numero de neuronios
     ):
+        
         super().__init__()
 
         self.context_size = context_size
+
+        self.dropout = nn.Dropout(0.2)
 
         self.embedding = nn.Embedding( #o embedding faz com que a nn nao use relacoes numericas entre os tokens dos aminoacidos
             vocab_size,                #tipo 3(A) < 4(C)
@@ -45,7 +46,9 @@ class MLP_nofam(nn.Module):
 
         #x = torch.cat((x, family), dim=1)
 
-        x = F.tanh(self.fc1(x))
+        x = F.relu(self.fc1(x))
+
+        x = self.dropout(x)
 
         logits = self.fc2(x) # temos só de confirmar o numero de layers e ativation functions
         return logits
