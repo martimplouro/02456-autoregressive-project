@@ -5,10 +5,12 @@ import torch.nn.functional as F
 
 from protgen.models.cfg import LSTM_ClassifierFree
 from protgen.data import ProteinDataset
+from protgen.models.predictive_model import LSTMClassifier
+from protgen.models.lstm import LSTMLanguageModel
 
 
 # Configuration
-N_SAMPLES = 5
+N_SAMPLES = 500
 NUM_FAMILIES = 3
 
 GUIDANCE_WEIGHT = 1.0
@@ -17,8 +19,14 @@ MAX_LENGTH = 127
 NULL_LABEL = 3
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+generative_model = LSTMLanguageModel()
+generative_model.load_state_dict(torch.load("lstm_model.pth", map_location="cpu"))
 
+predictive_model = LSTMClassifier(generative_model)
+predictive_model.load_state_dict(torch.load("predictive_model.pth", map_location="cpu"))
 
+generative_model.to(DEVICE).eval()
+predictive_model.to(DEVICE).eval()
 # LSTM with Classifier-Free Guidance
 def sample_proteins_cfg(model, train_dataset, family):
 
@@ -136,11 +144,17 @@ if __name__ == "__main__":
         index=False
     )
 
+    lengths = [len(seq)-1 for seq in tokens]
     tokens = [tokens + [2] for tokens in tokens]
+    tokens = [
+    seq + [0] * (129 - len(seq)) if len(seq) < 129 else seq
+    for seq in tokens
+]
 
     results_as_tokens = pd.DataFrame({
-        "sequence": tokens,
-        "length": [len(seq)-2 for seq in tokens]
+        "tokens": tokens,
+        "length": lengths,
+        "complete": True
     })
     
     results_as_tokens.to_csv(
@@ -149,3 +163,34 @@ if __name__ == "__main__":
     )
 
     print("\nGeneration completed!")
+generated_df = results_as_tokens.copy()
+
+generated = torch.tensor(
+generated_df["tokens"].tolist(),
+    dtype=torch.long
+).to(DEVICE)
+
+lengths = torch.tensor(
+    generated_df["length"].values,
+    dtype=torch.long
+).to(DEVICE)
+
+complete = torch.tensor(
+    generated_df["complete"].values,
+    dtype=torch.bool
+).to(DEVICE)
+
+classifier = predictive_model.to(DEVICE)
+classifier.eval()
+
+with torch.no_grad():
+    logits = classifier(generated, lengths, complete)
+    predictions = logits.argmax(dim=1)
+
+generated_df["predicted_family"] = predictions.cpu().numpy()
+
+print(
+    generated_df["predicted_family"]
+    .value_counts()
+    .sort_index()
+)
