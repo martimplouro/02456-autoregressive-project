@@ -73,7 +73,8 @@ for epoch in range(NUM_EPOCHS):
                         else:
                                x_partial[i, n + 1:] = 0 # removes EOS for partial sequences
 
-                output = model(x_partial, length, complete=(ratio==1))
+                complete = torch.full((x.size(0),), ratio == 1, dtype=torch.bool, device=device)
+                output = model(x_partial, length, complete)
                 loss = criterion(output, y) 
 
                 optimizer.zero_grad()
@@ -112,7 +113,8 @@ for epoch in range(NUM_EPOCHS):
                                 else:
                                         x_partial[i, n + 1:] = 0 # removes EOS for partial sequences
 
-                            output = model(x_partial, length, complete=(ratio==1))
+                            complete = torch.full((x.size(0),), ratio == 1, dtype=torch.bool, device=device)
+                            output = model(x_partial, length, complete)
                             loss = criterion(output, y)
 
                             epoch_val_loss += loss.item()
