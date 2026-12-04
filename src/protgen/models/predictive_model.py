@@ -16,7 +16,7 @@ class LSTMClassifier(nn.Module):
 
         self.linear = nn.Linear(hidden_dim, num_families)
 
-    def forward(self, x, length, complete=False):
+    def forward(self, x, length, complete):
 
         x = self.embedding(x)
 
@@ -24,10 +24,15 @@ class LSTMClassifier(nn.Module):
 
         batch_indices = torch.arange(output.size(0), device=output.device)
 
-        if complete:
-            positions = length + 1
-        else:
-            positions = length
+        positions = []
+
+        for i in range(len(length)):
+            if complete[i]:
+                positions.append(length[i] + 1)
+            else:
+                positions.append(length[i])
+
+        positions = torch.tensor(positions, dtype=torch.int64, device=output.device)
 
         output = output[batch_indices, positions] # retorna apenas uma representação para cada proteina em vez de uma representação para cada aminoácido
 

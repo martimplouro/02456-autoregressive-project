@@ -22,18 +22,25 @@ def guided_sample_protein(train_dataset, generative_model, predictive_model, tar
 
             
             candidate_sequences = []
+            candidate_lengths = []
+            candidate_complete = []
             
             for token in valid_tokens:
-                if token == 2:
-                    candidate_sequence = sampled_sequence + [token]
-                else:
-                    candidate_sequence = sampled_sequence + [token, 2]
+                candidate_sequence = sampled_sequence + [token]
                 candidate_sequences.append(candidate_sequence)
+
+                if token == 2:
+                    candidate_lengths.append(len(sampled_sequence) - 1)
+                    candidate_complete.append(True)
+                else:
+                    candidate_lengths.append(len(sampled_sequence))
+                    candidate_complete.append(False)
             
             candidates = torch.tensor(candidate_sequences)
-            lengths = torch.full((len(valid_tokens),), candidates.size(1) - 2, dtype=torch.int64)
+            lengths = torch.tensor(candidate_lengths, dtype=torch.int64)
+            complete = torch.tensor(candidate_complete, dtype=torch.bool)
 
-            predictor_logits = predictive_model(candidates, lengths)
+            predictor_logits = predictive_model(candidates, lengths, complete)
             log_progs_predictor = F.log_softmax(predictor_logits, dim=1)[:, target_family] # selects only the prob of the family we want to generate
 
             guided_logits = log_prog_generative + lambda_guidance * log_progs_predictor
@@ -65,3 +72,29 @@ if __name__ == "__main__":
         proteins = [guided_sample_protein(train_dataset, generative_model, predictive_model, target_family=2, lambda_guidance=LAMBDA) for _ in range(N_SAMPLES)]
 
 print(proteins)
+
+with torch.no_grad():
+
+    for protein in proteins:
+
+        # Codificar a sequência
+        x = train_dataset.encode(protein).unsqueeze(0)
+
+        length = torch.tensor([len(protein)], dtype=torch.int64)
+
+        complete = torch.tensor([True])
+
+        # Previsão do classificador
+        logits = predictive_model(x, length, complete)
+
+        probabilities = torch.softmax(logits, dim=1)
+
+        predicted_family = probabilities.argmax(dim=1).item()
+
+        print(
+            f"Proteína: {protein[:30]}... | "
+            f"Família prevista: {predicted_family} | "
+            f"Probabilidade da família pretendida: "
+            f"{probabilities[0, 2].item():.4f}"
+        )
+
