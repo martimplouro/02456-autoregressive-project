@@ -5,8 +5,8 @@ from protgen.data import ProteinDataset
 from protgen.models.lstm import LSTMLanguageModel
 from protgen.models.predictive_model import LSTMClassifier
 
-N_SAMPLES = 5
-LAMBDA = 1
+N_SAMPLES = 15
+LAMBDA = 3
 
 def guided_sample_protein(train_dataset, generative_model, predictive_model, target_family, lambda_guidance, max_length=127): # checkar o max length
     sampled_sequence = [1] # <BOS>
@@ -69,7 +69,7 @@ if __name__ == "__main__":
     predictive_model.eval()
 
     with torch.no_grad():
-        proteins = [guided_sample_protein(train_dataset, generative_model, predictive_model, target_family=2, lambda_guidance=LAMBDA) for _ in range(N_SAMPLES)]
+        proteins = [guided_sample_protein(train_dataset, generative_model, predictive_model, target_family=1, lambda_guidance=LAMBDA) for _ in range(N_SAMPLES)]
 
 print(proteins)
 
@@ -95,6 +95,6 @@ with torch.no_grad():
             f"Proteína: {protein[:30]}... | "
             f"Família prevista: {predicted_family} | "
             f"Probabilidade da família pretendida: "
-            f"{probabilities[0, 2].item():.4f}"
+            f"{probabilities[0, 1].item():.4f}"
         )
 

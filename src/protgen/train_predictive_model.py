@@ -144,19 +144,3 @@ losses_df = pd.DataFrame({
 })
 
 losses_df.to_csv("predictive_model.csv", index=False)
-
-# Plot das losses
-plt.figure(figsize=(10, 5))
-
-for ratio in length_ratios:
-    plt.plot(range(1, NUM_EPOCHS + 1), train_loss[ratio],
-             label=f"Train {ratio*100:.0f}%")
-    plt.plot(range(1, NUM_EPOCHS + 1), val_loss[ratio],
-             linestyle="--", label=f"Validation {ratio*100:.0f}%")
-
-plt.xlabel("Epoch")
-plt.ylabel("Loss")
-plt.title("Training and Validation Loss")
-plt.legend()
-plt.grid()
-plt.show()
