@@ -1,6 +1,5 @@
-from .mlp import MLP
-from .gru import GRULanguageModel
+from .mlp_w3 import MLP_nofam
 from .classifier import Classifier
 from .lstm import LSTMLanguageModel
 
-__all__ = ["MLP", "GRULanguageModel", "LSTMLanguageModel", "Classifier"]
+__all__ = ["MLP_nofam", "LSTMLanguageModel", "Classifier"]

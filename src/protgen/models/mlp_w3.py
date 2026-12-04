@@ -10,14 +10,15 @@ class MLP_nofam(nn.Module):
         vocab_size=23, #numero de aminoacidos que podemos prever mais o start, end e o padding
         embedding_dim=32, #tem a ver com embedding
         context_size=3, #numero de aminoacidos que vamos usar para prever o proximo
-        hidden_dim=512 #numero de neuronios
+        hidden_dim=512,  #numero de neuronios
+        dropout=0.20
     ):
         
         super().__init__()
 
         self.context_size = context_size
 
-        self.dropout = nn.Dropout(0.2)
+        self.dropout = nn.Dropout(dropout)
 
         self.embedding = nn.Embedding( #o embedding faz com que a nn nao use relacoes numericas entre os tokens dos aminoacidos
             vocab_size,                #tipo 3(A) < 4(C)
