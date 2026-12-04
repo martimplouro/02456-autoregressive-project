@@ -1,3 +1,5 @@
+import os
+
 import torch
 import torch.nn.functional as F
 import pandas as pd
@@ -6,15 +8,18 @@ from protgen.data import ProteinDataset
 from protgen.models.lstm import LSTMLanguageModel
 from protgen.models.predictive_model import LSTMClassifier
 
-N_SAMPLES = 200
-LAMBDA = 3
+N_SAMPLES = int(os.environ.get("N_SAMPLES", 200))
+LAMBDA = float(os.environ.get("LAMBDA", 3))
+
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
 
 def guided_sample_protein(train_dataset, generative_model, predictive_model, target_family, lambda_guidance, max_length=127): # checkar o max length
     sampled_sequence = [1] # <BOS>
     valid_tokens = list(range(2, 23))
 
     for i in range(max_length):
-        context = torch.tensor([sampled_sequence])
+        context = torch.tensor([sampled_sequence], device=DEVICE)
 
         with torch.no_grad():
 
@@ -37,9 +42,9 @@ def guided_sample_protein(train_dataset, generative_model, predictive_model, tar
                     candidate_lengths.append(len(sampled_sequence))
                     candidate_complete.append(False)
             
-            candidates = torch.tensor(candidate_sequences)
-            lengths = torch.tensor(candidate_lengths, dtype=torch.int64)
-            complete = torch.tensor(candidate_complete, dtype=torch.bool)
+            candidates = torch.tensor(candidate_sequences, device=DEVICE)
+            lengths = torch.tensor(candidate_lengths, dtype=torch.int64, device=DEVICE)
+            complete = torch.tensor(candidate_complete, dtype=torch.bool, device=DEVICE)
 
             predictor_logits = predictive_model(candidates, lengths, complete)
             log_progs_predictor = F.log_softmax(predictor_logits, dim=1)[:, target_family] # selects only the prob of the family we want to generate
@@ -58,6 +63,8 @@ def guided_sample_protein(train_dataset, generative_model, predictive_model, tar
 
 if __name__ == "__main__":
 
+    print(f"lambda={LAMBDA} n={N_SAMPLES} device={DEVICE}")
+
     train_dataset = ProteinDataset("data/train.csv")
 
     generative_model = LSTMLanguageModel()
@@ -66,15 +73,16 @@ if __name__ == "__main__":
     predictive_model = LSTMClassifier(generative_model)
     predictive_model.load_state_dict(torch.load("predictive_model.pth", map_location="cpu"))
 
-    generative_model.eval()
-    predictive_model.eval()
+    generative_model.to(DEVICE).eval()
+    predictive_model.to(DEVICE).eval()
 
     with torch.no_grad():
         proteins = [guided_sample_protein(train_dataset, generative_model, predictive_model, target_family=1, lambda_guidance=LAMBDA) for _ in range(N_SAMPLES)]
 
 proteins_sampled = pd.DataFrame({"sequence": proteins})
 
-proteins_sampled.to_csv("results/sequences/proteins_sampled_c_guidance.csv", index=False)
+proteins_sampled.to_csv(f"results/sequences/guided_lam{LAMBDA}.csv", index=False)
+print(f"{N_SAMPLES} sequences to results/sequences/guided_lam{LAMBDA}.csv")
 
 '''
 print(proteins)
