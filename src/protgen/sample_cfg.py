@@ -8,7 +8,7 @@ from protgen.data import ProteinDataset
 
 
 # Configuration
-N_SAMPLES = 500
+N_SAMPLES = 5
 NUM_FAMILIES = 3
 
 GUIDANCE_WEIGHT = 1.0
@@ -75,9 +75,7 @@ def sample_proteins_cfg(model, train_dataset, family):
 
         sampled_sequence.append(output)
 
-    return train_dataset.decode(
-        torch.tensor(sampled_sequence[1:])
-    )
+    return sampled_sequence
 
 
 if __name__ == "__main__":
@@ -100,9 +98,7 @@ if __name__ == "__main__":
     print(f"Best validation loss: {checkpoint['best_val_loss']:.4f}")
 
     # Generate approximately equally many sequences per family
-    family_labels = [
-        i % NUM_FAMILIES for i in range(N_SAMPLES)
-    ]
+    family_labels = [1] * N_SAMPLES #change here to generate sequences guided towards a specific family
 
     # Shuffle family order
     import random
@@ -112,16 +108,19 @@ if __name__ == "__main__":
 
         proteins = []
         families = []
+        tokens = []
 
         for i, family in enumerate(family_labels):
 
-            protein = sample_proteins_cfg(
+            id_s = sample_proteins_cfg(
                 model,
                 train_dataset,
                 family
             )
 
-            proteins.append(protein)
+            
+            tokens.append(id_s)
+            proteins.append(train_dataset.decode(torch.tensor(id_s)))
             families.append(family)
 
             if (i + 1) % 50 == 0:
@@ -129,8 +128,7 @@ if __name__ == "__main__":
 
     # Save results
     results = pd.DataFrame({
-        "sequence": proteins,
-        "family": families
+        "sequence": proteins
     })
 
     results.to_csv(
@@ -138,9 +136,16 @@ if __name__ == "__main__":
         index=False
     )
 
-    print("\nGeneration completed!")
-    print("\nFamily distribution:")
-    print(results["family"].value_counts().sort_index())
+    tokens = [tokens + [2] for tokens in tokens]
 
-    print("\nSequence length statistics:")
-    print(pd.Series([len(p) for p in proteins]).describe())
+    results_as_tokens = pd.DataFrame({
+        "sequence": tokens,
+        "length": [len(seq)-2 for seq in tokens]
+    })
+    
+    results_as_tokens.to_csv(
+        "results/sequences/cfg_generated_tokens.csv",
+        index=False
+    )
+
+    print("\nGeneration completed!")
