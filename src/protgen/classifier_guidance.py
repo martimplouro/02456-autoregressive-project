@@ -1,11 +1,12 @@
 import torch
 import torch.nn.functional as F
+import pandas as pd
 
 from protgen.data import ProteinDataset
 from protgen.models.lstm import LSTMLanguageModel
 from protgen.models.predictive_model import LSTMClassifier
 
-N_SAMPLES = 15
+N_SAMPLES = 200
 LAMBDA = 3
 
 def guided_sample_protein(train_dataset, generative_model, predictive_model, target_family, lambda_guidance, max_length=127): # checkar o max length
@@ -71,6 +72,11 @@ if __name__ == "__main__":
     with torch.no_grad():
         proteins = [guided_sample_protein(train_dataset, generative_model, predictive_model, target_family=1, lambda_guidance=LAMBDA) for _ in range(N_SAMPLES)]
 
+proteins_sampled = pd.DataFrame({"sequence": proteins})
+
+proteins_sampled.to_csv("results/sequences/proteins_sampled_c_guidance.csv", index=False)
+
+'''
 print(proteins)
 
 with torch.no_grad():
@@ -97,4 +103,4 @@ with torch.no_grad():
             f"Probabilidade da família pretendida: "
             f"{probabilities[0, 1].item():.4f}"
         )
-
+'''
