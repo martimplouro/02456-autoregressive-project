@@ -6,11 +6,11 @@ from protgen.models.lstm import LSTMLanguageModel
 from protgen.models.predictive_model import LSTMClassifier
 
 N_SAMPLES = 5
-LAMBDA = 0
+LAMBDA = 1
 
 def guided_sample_protein(train_dataset, generative_model, predictive_model, target_family, lambda_guidance, max_length=127): # checkar o max length
     sampled_sequence = [1] # <BOS>
-    valid_tokens = list(range(3, 23))
+    valid_tokens = list(range(2, 23))
 
     for i in range(max_length):
         context = torch.tensor([sampled_sequence])
@@ -24,11 +24,14 @@ def guided_sample_protein(train_dataset, generative_model, predictive_model, tar
             candidate_sequences = []
             
             for token in valid_tokens:
-                candidate_sequence = sampled_sequence[1:] + [token]
+                if token == 2:
+                    candidate_sequence = sampled_sequence + [token]
+                else:
+                    candidate_sequence = sampled_sequence + [token, 2]
                 candidate_sequences.append(candidate_sequence)
             
             candidates = torch.tensor(candidate_sequences)
-            lengths = torch.full([20], len(candidate_sequence), dtype=torch.int64)
+            lengths = torch.full((len(valid_tokens),), candidates.size(1) - 2, dtype=torch.int64)
 
             predictor_logits = predictive_model(candidates, lengths)
             log_progs_predictor = F.log_softmax(predictor_logits, dim=1)[:, target_family] # selects only the prob of the family we want to generate
@@ -36,6 +39,9 @@ def guided_sample_protein(train_dataset, generative_model, predictive_model, tar
             guided_logits = log_prog_generative + lambda_guidance * log_progs_predictor
             next_token_idx = torch.distributions.Categorical(logits=guided_logits).sample().item() # gives us the index of the next token in the valid_token list
             next_token = valid_tokens[next_token_idx]
+
+        if next_token == 2:
+            break
 
         sampled_sequence.append(next_token)
 
@@ -56,6 +62,6 @@ if __name__ == "__main__":
     predictive_model.eval()
 
     with torch.no_grad():
-        proteins = [guided_sample_protein(train_dataset, generative_model, predictive_model, target_family=1, lambda_guidance=LAMBDA) for _ in range(N_SAMPLES)]
+        proteins = [guided_sample_protein(train_dataset, generative_model, predictive_model, target_family=2, lambda_guidance=LAMBDA) for _ in range(N_SAMPLES)]
 
 print(proteins)

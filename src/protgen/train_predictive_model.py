@@ -39,15 +39,15 @@ optimizer = optim.Adam(model.linear.parameters(), lr=LEARNING_RATE) # ver se é 
 
 step = 0
 
-lenght_ratios = [0.25, 0.5, 0.75, 1]
+length_ratios = [0.25, 0.5, 0.75, 1]
 
-train_loss = {ratio: [] for ratio in lenght_ratios}
-val_loss = {ratio: [] for ratio in lenght_ratios}
+train_loss = {ratio: [] for ratio in length_ratios}
+val_loss = {ratio: [] for ratio in length_ratios}
 
 for epoch in range(NUM_EPOCHS):
 
-        epoch_train_loss = {ratio: 0.0 for ratio in lenght_ratios}
-        train_count = {ratio: 0 for ratio in lenght_ratios}
+        epoch_train_loss = {ratio: 0.0 for ratio in length_ratios}
+        train_count = {ratio: 0 for ratio in length_ratios}
 
         model.train()
         model.lstm.dropout = 0.0 # se for na cpu tirar isto e meter o que está em baixo; supostamente o resultado é o mesmo mas não tenho a certeza
@@ -56,20 +56,24 @@ for epoch in range(NUM_EPOCHS):
         model.gru.eval()
         '''
 
-        for x, x_shifted, y, lenght in train_loader:
+        for x, x_shifted, y, length in train_loader:
 
                 x = x.to(device)
                 y = y.to(device)
-                lenght = lenght.to(device)
+                length = length.to(device)
 
-                ratio = random.choice(lenght_ratios)
-                lenght = torch.ceil(lenght * ratio).to(torch.int64) # ceil arredonda para cima para não haver valores decimais nem menores que 1 e converte em int64 porque é o tipo dos indexs
+                ratio = random.choice(length_ratios)
+                length = torch.ceil(length * ratio).to(torch.int64) # ceil arredonda para cima para não haver valores decimais nem menores que 1 e converte em int64 porque é o tipo dos indexs
 
                 x_partial = x.clone()
                 for i in range(x.size(0)):
-                        x_partial[i, lenght[i]:] = 0
+                        n = length[i].item()
+                        if ratio == 1:
+                               x_partial[i, n + 2:] = 0 # keeps EOS
+                        else:
+                               x_partial[i, n + 1:] = 0 # removes EOS for partial sequences
 
-                output = model(x_partial, lenght)
+                output = model(x_partial, length, complete=(ratio==1))
                 loss = criterion(output, y) 
 
                 optimizer.zero_grad()
@@ -81,30 +85,34 @@ for epoch in range(NUM_EPOCHS):
                 epoch_train_loss[ratio] += loss.item()
                 train_count[ratio] += 1
 
-        for ratio in lenght_ratios:
+        for ratio in length_ratios:
                if train_count[ratio] > 0: # podemos tirar se virmos que nunca é 0
                       train_loss[ratio].append(epoch_train_loss[ratio] / train_count[ratio])
         
         model.eval()
 
         with torch.no_grad():
-                for ratio in lenght_ratios:
+                for ratio in length_ratios:
 
                     epoch_val_loss = 0
                         
-                    for x, x_shifted, y, lenght in val_loader:
+                    for x, x_shifted, y, length in val_loader:
 
                             x = x.to(device)
                             y = y.to(device)
-                            lenght = lenght.to(device)
+                            length = length.to(device)
 
-                            lenght = torch.ceil(lenght * ratio).to(torch.int64)
+                            length = torch.ceil(length * ratio).to(torch.int64)
 
                             x_partial = x.clone()
                             for i in range(x.size(0)):
-                                x_partial[i, lenght[i]:] = 0
+                                n = length[i].item()
+                                if ratio == 1:
+                                        x_partial[i, n + 2:] = 0 # keeps EOS
+                                else:
+                                        x_partial[i, n + 1:] = 0 # removes EOS for partial sequences
 
-                            output = model(x_partial, lenght)
+                            output = model(x_partial, length, complete=(ratio==1))
                             loss = criterion(output, y)
 
                             epoch_val_loss += loss.item()
@@ -138,7 +146,7 @@ losses_df.to_csv("predictive_model.csv", index=False)
 # Plot das losses
 plt.figure(figsize=(10, 5))
 
-for ratio in lenght_ratios:
+for ratio in length_ratios:
     plt.plot(range(1, NUM_EPOCHS + 1), train_loss[ratio],
              label=f"Train {ratio*100:.0f}%")
     plt.plot(range(1, NUM_EPOCHS + 1), val_loss[ratio],

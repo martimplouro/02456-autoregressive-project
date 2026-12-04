@@ -7,7 +7,7 @@ class LSTMClassifier(nn.Module):
         super().__init__()
 
         self.embedding = pretrained_model.embedding
-        self.lstm = pretrained_model.lstm # returns only the gru, withouth the forward layer
+        self.lstm = pretrained_model.lstm # returns only the lstm, withouth the forward layer
 
         for parameter in self.embedding.parameters():
             parameter.requires_grad = False
@@ -16,14 +16,20 @@ class LSTMClassifier(nn.Module):
 
         self.linear = nn.Linear(hidden_dim, num_families)
 
-    def forward(self, x, lenght):
+    def forward(self, x, length, complete=False):
 
         x = self.embedding(x)
 
         output, _ = self.lstm(x)
 
         batch_indices = torch.arange(output.size(0), device=output.device)
-        output = output[batch_indices, lenght - 1] # retorna apenas uma representação para cada proteina em vez de uma representação para cada aminoácido
+
+        if complete:
+            positions = length + 1
+        else:
+            positions = length
+
+        output = output[batch_indices, positions] # retorna apenas uma representação para cada proteina em vez de uma representação para cada aminoácido
 
         logits = self.linear(output)
 
