@@ -23,8 +23,8 @@ IGNORE_INDEX = -1
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print(f"Using device: {device}")
 
-train_dataset = ProteinDataset(r"data\train.csv")
-val_dataset = ProteinDataset(r"data\val.csv")
+train_dataset = ProteinDataset("data/train.csv")
+val_dataset = ProteinDataset("data/val.csv")
 train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
 val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False)
 
@@ -50,8 +50,7 @@ for epoch in range(NUM_EPOCHS):
         train_count = {ratio: 0 for ratio in lenght_ratios}
 
         model.train()
-        model.embedding.eval()
-        model.gru.eval()
+        model.gru.dropout = 0.0
 
         for x, x_shifted, y, lenght in train_loader:
 
