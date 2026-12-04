@@ -47,7 +47,7 @@ ax1.grid(alpha=0.3)
 d = curves[WINNER]
 i = d["val_loss"].idxmin()
 
-ax2.plot(d["epoch"], d["train_loss"], label="train")
+ax2.plot(d["epoch"], d["train_loss"], linestyle="--", label="train")
 ax2.plot(d["epoch"], d["val_loss"], label="validation")
 ax2.axvline(d["epoch"][i], linestyle="--", color="grey", linewidth=1)
 ax2.annotate(f"best {d['val_loss'][i]:.4f}\nepoch {int(d['epoch'][i])}",
