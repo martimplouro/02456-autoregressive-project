@@ -8,7 +8,7 @@ class GruClassifier(nn.Module):
         super().__init__()
 
         self.embedding = pretrained_model.embedding
-        self.gru = pretrained_model.gru #
+        self.gru = pretrained_model.gru 
 
         for parameter in self.embedding.parameters():
             parameter.requires_grad = False
