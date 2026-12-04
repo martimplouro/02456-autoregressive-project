@@ -1,0 +1,2 @@
+setting,n,frac_valid,frac_unique,nearest_identity_median,mean_plddt
+lstm_unguided,200.0,1.0,1.0,0.661308973172988,88.55782915115357
