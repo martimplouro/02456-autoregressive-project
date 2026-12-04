@@ -13,7 +13,7 @@ class GruClassifier(nn.Module):
         for parameter in self.embedding.parameters():
             parameter.requires_grad = False
         for parameter in self.gru.parameters():
-            parameter.requires_gard = False
+            parameter.requires_grad = False
 
         self.linear = nn.Linear(hidden_dim, num_families)
 
@@ -23,7 +23,7 @@ class GruClassifier(nn.Module):
 
         output, _ = self.gru(x)
 
-        batch_indices = torch.arange(output.size(0))
+        batch_indices = torch.arange(output.size(0), device=output.device)
         output = output[batch_indices, lenght - 1] # retorna apenas uma representação para cada proteina em vez de uma representação para cada aminoácido
 
         logits = self.linear(output)
